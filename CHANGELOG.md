@@ -41,6 +41,14 @@ were reconstructed from the commit history, which is why they are coarser than l
   The bug form now asks up front whether the reporter is on the hosted app or self-hosting, since
   that changes the answer, and the feature form flags ideas that add a Claude call, since those
   land on everyone's API bill.
+- Cloud Functions dependencies: `firebase-functions` 6 → 7, `firebase-admin` 13 → 14,
+  `@anthropic-ai/sdk` 0.133 → 1.20, and TypeScript 5 → 7 for building `functions/` (the app
+  itself stays on TypeScript 5). These take effect on the next `firebase deploy --only functions`;
+  run one Day Style right after deploying, since a successful Claude response through SDK 1.x has
+  not been exercised in testing — the error path and everything before the API call have.
+- Dependabot runs once a month and opens at most one grouped PR per ecosystem (app, functions,
+  GitHub Actions). npm major versions are ignored for version updates and done by hand, because
+  they usually need several packages bumped together; security updates are unaffected.
 
 ### Security
 
@@ -67,6 +75,15 @@ offers is downgrading the background-removal engine by six minor versions. The a
 attacker-controlled input reaching a `zod` schema, and the only schema in that package validates the
 config object this app passes in — not user data — so it is not reachable. Revisit when IMG.LY
 ships a `zod` 4 build.
+
+Advisories published after the audit above, fixed in the lockfiles with `npm audit fix` (no
+`package.json` range changes):
+
+- `websocket-driver` ≤ 0.8.2 → 0.8.3 in `functions/` (critical; several denial-of-service
+  advisories). It arrives through `firebase-admin` → Realtime Database, which DressCode does not
+  use, and the advisories target WebSocket servers, so it was not reachable — but the fix is free.
+- `cross-spawn` 7.0.x (critical; command injection on Windows) and `minimatch` 11.0.6–11.0.9 in the
+  app's build tooling.
 
 ### Fixed
 
